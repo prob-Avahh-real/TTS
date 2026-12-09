@@ -106,55 +106,17 @@ def test_piper_tts():
             print("     - zh_CN-xiaoyan-medium.onnx.json")
             return False
         
-        # 检查是否有可用的语音模型
-        print("\n正在查找Piper语音模型...")
-        
-        # 常见的模型路径
-        possible_paths = [
-            "~/.local/share/piper/voices",
-            "./voices",
-            "./piper_voices"
-        ]
-        
-        found_models = []
-        for base_path in possible_paths:
-            expanded_path = os.path.expanduser(base_path)
-            if os.path.exists(expanded_path):
-                for file in os.listdir(expanded_path):
-                    if file.endswith(".onnx") and not file.endswith(".onnx.json"):
-                        model_name = file.replace(".onnx", "")
-                        found_models.append({
-                            "name": model_name,
-                            "onnx": os.path.join(expanded_path, file),
-                            "json": os.path.join(expanded_path, f"{model_name}.onnx.json")
-                        })
-        
-        if not found_models:
-            print("⚠️  未找到Piper语音模型文件")
-            print("\n请下载语音模型:")
-            print("  访问: https://github.com/rhasspy/piper/releases")
-            print("  下载中文语音模型（.onnx 和 .onnx.json 文件）")
+        model_path = os.environ.get("TTS_PIPER_MODEL_PATH")
+        if not model_path:
+            print("⚠️  未配置 Piper 模型路径")
+            print("    设置 TTS_PIPER_MODEL_PATH 为 .onnx 文件的绝对路径")
             return False
-        
-        print(f"✅ 找到 {len(found_models)} 个语音模型:")
-        for model in found_models:
-            print(f"   - {model['name']}")
-        
-        # 选择第一个中文模型
-        chinese_model = None
-        for model in found_models:
-            if "zh" in model["name"].lower() or "cn" in model["name"].lower():
-                chinese_model = model
-                break
-        
-        if not chinese_model:
-            chinese_model = found_models[0]
-        
-        print(f"\n使用模型: {chinese_model['name']}")
-        
-        # 加载模型
+        config_path = os.environ.get("TTS_PIPER_CONFIG_PATH")
+        if config_path is None and os.path.isfile(model_path + ".json"):
+            config_path = model_path + ".json"
+        print(f"\n使用模型: {model_path}")
         print("正在加载模型...")
-        voice = PiperVoice.load(chinese_model["onnx"], config_path=chinese_model["json"])
+        voice = PiperVoice.load(model_path, config_path=config_path)
         
         # 测试文本
         test_text = "你好，这是使用Piper TTS生成的语音测试。Piper TTS是一个超轻量级的文本转语音引擎，模型只有25到60MB，可以在CPU上实时合成。"

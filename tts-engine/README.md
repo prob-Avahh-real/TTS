@@ -1,5 +1,7 @@
 # TTS Engine - 语音区分引擎
 
+仓库根目录的可安装服务是 `brynn-tts`（`pyproject.toml`）。`brynn-tts serve` 提供 `POST /synthesize` 分块 WAV。本目录是 `tts_engine` 包。模型文件只通过 `TTS_PIPER_MODEL_PATH`、`TTS_KOKORO_MODEL_PATH`、`TTS_XTTS_MODEL` 或对应 CLI 参数配置。
+
 一个基于 Python 的文本转语音（TTS）引擎，专门用于语音区分和多说话者语音合成。
 
 ## 功能特性

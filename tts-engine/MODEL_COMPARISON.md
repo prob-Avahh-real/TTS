@@ -56,10 +56,11 @@
 
 **代码示例**：
 ```python
-# Piper TTS使用示例
+# Piper TTS使用示例。模型路径必须由调用方显式给出。
+import os
 from piper import PiperVoice
 
-voice = PiperVoice.load("zh_CN-xiaoyan-medium.onnx")
+voice = PiperVoice.load(os.environ["TTS_PIPER_MODEL_PATH"])
 audio = voice.synthesize("你好世界")
 ```
 

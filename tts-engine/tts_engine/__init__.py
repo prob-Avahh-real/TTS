@@ -123,7 +123,7 @@ def create_engine(engine_type: str, **kwargs) -> TTSEngine:
     Factory function to create TTS engine instances.
     
     Args:
-        engine_type: One of 'xtts', 'edge', 'piper', 'kokoro'
+        engine_type: One of 'xtts', 'edge', 'piper', 'kokoro', 'fake'
         **kwargs: Engine-specific initialization parameters
         
     Returns:
@@ -150,17 +150,21 @@ def create_engine(engine_type: str, **kwargs) -> TTSEngine:
     elif engine_type == "kokoro":
         from .kokoro import KokoroTTSEngine
         return KokoroTTSEngine(**kwargs)
+
+    elif engine_type in ("fake", "stub"):
+        from .stub import StubEngine
+        return StubEngine(**kwargs)
     
     else:
         raise ValueError(
             f"Unknown engine type: {engine_type}. "
-            f"Supported: xtts, edge, piper, kokoro"
+            f"Supported: xtts, edge, piper, kokoro, fake"
         )
 
 
 def list_engines() -> List[str]:
     """List all available engine types."""
-    return ["xtts", "edge", "piper", "kokoro"]
+    return ["xtts", "edge", "piper", "kokoro", "fake"]
 
 
 # Backward compatibility - keep old imports working

@@ -3,10 +3,21 @@ XTTS 功能级测试（使用 mock，验证管线和参数处理）
 """
 
 import os
+import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch, MagicMock
+
+# Mock heavy imports for this module only. Do not stub edge_tts here:
+# the live integration tests skip themselves when that package is absent.
+if "torch" not in sys.modules:
+    _mock_torch = MagicMock()
+    _mock_torch.cuda.is_available.return_value = False
+    sys.modules["torch"] = _mock_torch
+if "TTS" not in sys.modules:
+    sys.modules["TTS"] = MagicMock()
+    sys.modules["TTS.api"] = MagicMock()
 
 
 class FakeTTS:
@@ -41,8 +52,8 @@ class TestXTTSFunctional(TestCase):
 
         shutil.rmtree(self.tmpdir, ignore_errors=True)
 
-    @patch("tts_engine.TTS", side_effect=lambda model_name=None: FakeTTS(model_name))
-    @patch("tts_engine.torch")
+    @patch("tts_engine.xtts.TTS", side_effect=lambda model_name=None: FakeTTS(model_name))
+    @patch("tts_engine.xtts.torch")
     def test_xtts_synthesize_pipeline(self, mock_torch, mock_tts):
         """验证 XTTS 管线：能写出文件、默认 speaker 处理"""
         mock_torch.cuda.is_available.return_value = False
