@@ -1,3 +1,5 @@
+# Optional engine dependencies. The installable service metadata lives in
+# the repository root pyproject.toml (pip install -e ".[edge]").
 # 重型模型（XTTS-v2等）
 TTS>=0.22.0
 torch>=2.0.0

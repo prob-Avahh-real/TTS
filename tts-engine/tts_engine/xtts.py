@@ -13,6 +13,7 @@ import torch
 from TTS.api import TTS
 
 from . import BaseTTSEngine
+from .config import XTTS_CATALOG_ID
 
 
 class XTTSEngine(BaseTTSEngine):
@@ -24,19 +25,24 @@ class XTTSEngine(BaseTTSEngine):
     
     def __init__(
         self,
-        model_name: str = "tts_models/multilingual/multi-dataset/xtts_v2",
+        model_name: Optional[str] = None,
         device: Optional[str] = None,
         gpu: bool = True
     ):
         """
         Initialize XTTS Engine.
-        
+
         Args:
-            model_name: TTS model name (default XTTS-v2)
+            model_name: Catalog id or an explicit path from the caller.
+                Defaults to ``XTTS_CATALOG_ID`` or ``TTS_XTTS_MODEL``.
             device: 'cuda' or 'cpu', auto-detected if None
             gpu: Prefer GPU if available
         """
         super().__init__("xtts")
+        if model_name is None:
+            model_name = os.environ.get("TTS_XTTS_MODEL") or XTTS_CATALOG_ID
+        if not model_name:
+            raise ValueError("XTTS model id is empty")
         
         # Auto-select device
         if device is None:

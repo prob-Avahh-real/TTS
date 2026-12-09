@@ -21,14 +21,16 @@ class KokoroTTSEngine(BaseTTSEngine):
     Speed: Fast
     """
     
-    def __init__(self, voice: Optional[str] = None):
+    def __init__(self, voice: Optional[str] = None, model_path: Optional[str] = None):
         """
         Initialize Kokoro TTS Engine.
-        
+
         Args:
-            voice: Default voice/pack name
+            voice: Voice pack name
+            model_path: Explicit weights path from the caller or TTS_KOKORO_MODEL_PATH
         """
         super().__init__("kokoro")
+        self.model_path = model_path
         
         # Verify dependency
         try:

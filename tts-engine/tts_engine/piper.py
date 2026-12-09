@@ -6,9 +6,32 @@ Model Size: 25-60MB per voice
 """
 
 import os
-from typing import Optional, List
+from typing import Optional, List, Tuple
 
 from . import BaseTTSEngine
+
+
+def resolve_piper_paths(
+    model_path: Optional[str],
+    config_path: Optional[str] = None,
+) -> Tuple[str, Optional[str]]:
+    """Return the configured Piper files.
+
+    A missing model path is an error. The only relative lookup is the
+    ``.json`` sidecar next to an already explicit ``.onnx`` path.
+    """
+
+    if not model_path:
+        raise ValueError(
+            "Piper model path is not configured. "
+            "Pass model_path= or set TTS_PIPER_MODEL_PATH to the .onnx file."
+        )
+    if config_path:
+        return model_path, config_path
+    sibling = model_path + ".json"
+    if os.path.isfile(sibling):
+        return model_path, sibling
+    return model_path, None
 
 
 class PiperTTSEngine(BaseTTSEngine):
@@ -23,16 +46,22 @@ class PiperTTSEngine(BaseTTSEngine):
     model_type = "piper"
     engine_type = "piper"
     
-    def __init__(self, voice: Optional[str] = None):
+    def __init__(
+        self,
+        voice: Optional[str] = None,
+        model_path: Optional[str] = None,
+        config_path: Optional[str] = None,
+    ):
         """
         Initialize Piper TTS Engine.
-        
+
         Args:
-            voice: Default voice model name (e.g., 'zh_CN-xiaoyan-medium')
+            voice: Optional voice label. It is not a filename.
+            model_path: Explicit .onnx file. Required before synthesis.
+            config_path: Optional .onnx.json beside that model.
         """
         super().__init__("piper")
-        
-        # Verify dependency
+
         try:
             from piper import PiperVoice
             self._PiperVoice = PiperVoice
@@ -40,8 +69,10 @@ class PiperTTSEngine(BaseTTSEngine):
             raise ImportError(
                 "Piper TTS not installed. Run: pip install piper-tts"
             ) from e
-        
-        self.default_voice = voice or "zh_CN-xiaoyan-medium"
+
+        self.voice = voice
+        self.model_path = model_path
+        self.config_path = config_path
         print("✅ Piper TTS - ultra-lightweight (25-60MB), CPU real-time, offline")
         self._is_initialized = True
     
@@ -85,21 +116,9 @@ class PiperTTSEngine(BaseTTSEngine):
         Returns:
             Path to generated audio file
         """
-        # Select voice
-        selected_voice = voice or self.default_voice
-        
-        # Default voice mapping if no voice specified
-        if voice is None and language:
-            voice_options = {
-                "zh": "zh_CN-xiaoyan-medium",
-                "en": "en_US-lessac-medium"
-            }
-            selected_voice = voice_options.get(language, self.default_voice)
-        
-        # Load voice model
-        model_path = f"{selected_voice}.onnx"
-        config_path = f"{selected_voice}.onnx.json"
-        
+        # ``voice`` and ``language`` select a configured model; they are not filenames.
+        _ = (voice, language)
+        model_path, config_path = resolve_piper_paths(self.model_path, self.config_path)
         voice_model = self._PiperVoice.load(model_path, config_path=config_path)
         
         # Ensure output directory exists

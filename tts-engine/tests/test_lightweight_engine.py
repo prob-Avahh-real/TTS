@@ -112,19 +112,21 @@ class TestLightweightTTSEngine(unittest.TestCase):
 
         with patch.dict("sys.modules", {"piper": piper_mock}):
             from tts_engine.piper import PiperTTSEngine
-            engine = PiperTTSEngine()
 
-            # 创建临时模型文件（路径传入但被 mock）
             model_path = os.path.join(self.temp_dir, "test.onnx")
             config_path = os.path.join(self.temp_dir, "test.onnx.json")
             Path(model_path).touch()
             Path(config_path).touch()
+            engine = PiperTTSEngine(model_path=model_path, config_path=config_path)
 
             result = engine._synthesize_piper(
                 "测试文本", self.output_path, "test", "zh"
             )
 
             self.assertEqual(result, self.output_path)
+            piper_mock.PiperVoice.load.assert_called_once_with(
+                model_path, config_path=config_path
+            )
             mock_voice.synthesize.assert_called_once()
 
     def test_synthesize_batch(self):

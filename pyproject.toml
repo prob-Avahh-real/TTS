@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brynn-tts"
+version = "0.2.0"
+description = "Shared multi-engine Python TTS service: one CLI and POST /synthesize."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+keywords = ["tts", "speech", "audio"]
+dependencies = []
+
+[project.optional-dependencies]
+edge = ["edge-tts>=6.1.0"]
+piper = ["piper-tts"]
+xtts = ["TTS>=0.22.0", "torch>=2.0.0", "numpy>=1.24.0", "soundfile>=0.12.0"]
+dev = ["pytest>=7.0.0"]
+
+[project.scripts]
+brynn-tts = "tts_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["tts-engine"]
+include = ["tts_engine*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

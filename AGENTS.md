@@ -1,32 +1,35 @@
 # TTS
 
-Python 多引擎语音合成与音频分析工作区：含 `tts-engine/`（Edge-TTS / Piper / Kokoro / XTTS-v2 工厂封装）及 `ai_prod/`（`eardrop` 音频特征对比、`go` 实验）。
+Python multi-engine TTS service (`brynn-tts`): Edge-TTS, Piper, Kokoro, and XTTS-v2 behind `create_engine`, plus a CLI and `POST /synthesize`. `ai_prod/eardrop` compares TTS audio. The unrelated Go experiment has been removed.
 
 ## 用途与 Target 判定
 
 | 平台 | 需要? | 方式 |
 |------|-------|------|
-| 移动端 | 不适用 | Python 语音合成引擎库与离线批处理工具 |
-| 智能硬件 | 不适用 | 服务端/桌面音频合成管线，非穿戴固件 |
+| 移动端 | 不适用 | Python 语音合成服务，供其它项目通过 CLI / HTTP 调用 |
+| 智能硬件 | 不适用 | 服务端音频合成，非穿戴固件 |
 
 ## 命令
 
 ```bash
-cd tts-engine
-pip install -r requirements.txt
-bash run_tests.sh
+python -m pip install -e ".[dev]"
+brynn-tts --help
+python -m pytest -q
 ```
+
+Optional engines: `pip install -e ".[edge]"`, `.[piper]`, or `.[xtts]`. Model files come from `TTS_PIPER_MODEL_PATH`, `TTS_KOKORO_MODEL_PATH`, or `TTS_XTTS_MODEL`.
 
 ## Harness / Loop（助手）
 
-- 遵循根 `/Users/skat/AGENTS.md` Harness + Loop 规则
-- Guide = 本文件；Sensor = `tts-engine/tests/` 与 `ai_prod/eardrop/tests/` pytest 套件
-- 新增 TTS 后端统一走 `create_engine` 工厂接口；同类失误第二次沉淀测试（棘轮）
+- Guide = 本文件；Sensor = 仓库根目录 `tests/`（契约、CLI、时长）。`tts-engine/tests/` 仍是带 mock 的引擎单测
+- 新增 TTS 后端统一走 `create_engine`；本地模型路径只来自配置，不写死在工作目录
+- 离线测试使用 `fake` 引擎，不下载权重、不申请 GPU
 
 ## 验证环 / Done
 
 ```bash
-cd tts-engine && python3 -m pytest tests/
+python -m pip install -e ".[dev]"
+python -m pytest -q
 ```
 
-**Done 示例**：`tts-engine` 单元与轻量模型测试通过，工厂接口兼容既有语种与输出格式。
+**Done 示例**：`pytest` 通过；`POST /synthesize` 对 `fake` 引擎返回分块 WAV，时长与 PCM 字节数一致。
